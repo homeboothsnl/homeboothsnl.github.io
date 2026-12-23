@@ -479,6 +479,8 @@ p {
 }
 
 .session-photos {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -487,8 +489,12 @@ p {
 }
 
 .session-photo {
+  display: block;
   width: 68px;
   height: 68px;
+  min-width: 0;
+  max-width: 68px;
+  max-height: 68px;
   flex: 0 0 68px;
   border-radius: 10px;
   background: var(--pink-soft);
