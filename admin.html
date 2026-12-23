@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff0f5" />
+    <title>Admin — Homebooth SNL</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+  </head>
+  <body>
+    <main class="page-shell admin-shell">
+      <header class="site-header">
+        <a class="wordmark" href="index.html" aria-label="Homebooth SNL beranda">
+          <span class="wordmark-icon" aria-hidden="true">♡</span>
+          <span>homebooth <strong>SNL</strong></span>
+        </a>
+        <a class="header-link" href="index.html">Lihat galeri</a>
+      </header>
+
+      <section class="admin-card card">
+        <div class="admin-heading">
+          <span class="eyebrow">Area khusus kru</span>
+          <h1>Admin <span>Homebooth</span></h1>
+          <p>Masuk untuk upload foto dan bikin kode galeri.</p>
+        </div>
+
+        <form id="login-form" class="stack-form">
+          <label for="email">Email admin</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="Email akun admin" required />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
+          <button class="button button-primary" type="submit">Masuk</button>
+        </form>
+
+        <div id="upload-panel" hidden>
+          <div class="signed-in-row">
+            <span>Sudah masuk sebagai admin</span>
+            <button class="button button-soft" id="logout-button" type="button">Keluar</button>
+          </div>
+          <form id="upload-form" class="stack-form">
+            <label for="photo-files">Pilih foto (boleh lebih dari satu)</label>
+            <input id="photo-files" name="photos" type="file" accept="image/*" multiple required />
+            <p class="form-hint">Format gambar seperti JPG, PNG, atau WebP.</p>
+            <button class="button button-primary" type="submit">Upload &amp; buat kode</button>
+          </form>
+        </div>
+
+        <div class="result-card" id="code-result" hidden>
+          <span class="eyebrow">Kode galeri baru</span>
+          <strong id="created-code"></strong>
+          <p>Bagikan kode ini ke customer. Simpan baik-baik, ya!</p>
+          <a class="button button-soft" href="index.html">Buka halaman customer</a>
+        </div>
+        <p class="notice" id="admin-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <footer class="site-footer">
+        <span>Homebooth SNL · Panel admin</span>
+        <span>Jangan bagikan akses admin.</span>
+      </footer>
+    </main>
+
+    <script>
+      const supabase = window.supabase?.createClient
+        ? window.supabase.createClient(HOMEBOOTH_CONFIG.supabaseUrl, HOMEBOOTH_CONFIG.publishableKey)
+        : null;
+      const loginForm = document.querySelector("#login-form");
+      const uploadPanel = document.querySelector("#upload-panel");
+      const uploadForm = document.querySelector("#upload-form");
+      const adminStatus = document.querySelector("#admin-status");
+      const codeResult = document.querySelector("#code-result");
+      const createdCode = document.querySelector("#created-code");
+      const logoutButton = document.querySelector("#logout-button");
+      const uploadButton = uploadForm.querySelector("button");
+
+      if (!supabase) {
+        adminStatus.textContent = "Layanan admin belum bisa dimuat. Periksa koneksi internet lalu muat ulang halaman.";
+        loginForm.querySelector("button").disabled = true;
+      }
+
+      function showSession(session) {
+        loginForm.hidden = Boolean(session);
+        uploadPanel.hidden = !session;
+        if (!session) codeResult.hidden = true;
+      }
+
+      function readableError(error) {
+        return error?.message || "Ada kendala. Coba lagi sebentar ya.";
+      }
+
+      if (supabase) {
+        supabase.auth.getSession().then(({ data, error }) => {
+          if (error) {
+            adminStatus.textContent = readableError(error);
+            return;
+          }
+          showSession(data.session);
+        });
+
+        supabase.auth.onAuthStateChange((_event, session) => showSession(session));
+      }
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        adminStatus.textContent = "";
+        const button = loginForm.querySelector("button");
+        button.disabled = true;
+        button.textContent = "Sedang masuk…";
+        const formData = new FormData(loginForm);
+
+        try {
+          const { error } = await supabase.auth.signInWithPassword({
+            email: formData.get("email"),
+            password: formData.get("password"),
+          });
+          if (error) throw error;
+          loginForm.reset();
+        } catch (error) {
+          adminStatus.textContent = `Gagal masuk: ${readableError(error)}`;
+        } finally {
+          button.disabled = false;
+          button.textContent = "Masuk";
+        }
+      });
+
+      logoutButton.addEventListener("click", async () => {
+        adminStatus.textContent = "";
+        const { error } = await supabase.auth.signOut();
+        if (error) adminStatus.textContent = `Gagal keluar: ${readableError(error)}`;
+      });
+
+      function makeCode() {
+        return String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+      }
+
+      function fileExtension(file) {
+        const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+        return /^[a-z0-9]{1,8}$/.test(extension) ? extension : "jpg";
+      }
+
+      async function removeUploadedFiles(paths) {
+        if (paths.length === 0) return;
+        const { error } = await supabase.storage.from("foto").remove(paths);
+        if (error) throw new Error(`Data gagal disimpan dan foto juga gagal dibersihkan: ${readableError(error)}`);
+      }
+
+      uploadForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        adminStatus.textContent = "";
+        codeResult.hidden = true;
+        const files = Array.from(document.querySelector("#photo-files").files || []);
+        if (files.length === 0) {
+          adminStatus.textContent = "Pilih minimal satu foto dulu, ya.";
+          return;
+        }
+        if (files.some((file) => !file.type.startsWith("image/"))) {
+          adminStatus.textContent = "Semua file harus berupa gambar.";
+          return;
+        }
+
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Sedang upload…";
+        const uploadedPaths = [];
+
+        try {
+          for (const file of files) {
+            const path = `${crypto.randomUUID()}.${fileExtension(file)}`;
+            const { error } = await supabase.storage.from("foto").upload(path, file, {
+              contentType: file.type,
+              upsert: false,
+            });
+            if (error) throw error;
+            uploadedPaths.push(path);
+          }
+
+          let savedCode = "";
+          for (let attempt = 0; attempt < 1000; attempt += 1) {
+            const candidate = makeCode();
+            const { error } = await supabase.from("sesi").insert({
+              kode: candidate,
+              files: uploadedPaths,
+            });
+
+            if (!error) {
+              savedCode = candidate;
+              break;
+            }
+            if (error.code !== "23505") throw error;
+          }
+
+          if (!savedCode) throw new Error("Belum berhasil membuat kode unik. Coba upload lagi ya.");
+          createdCode.textContent = savedCode;
+          codeResult.hidden = false;
+          uploadForm.reset();
+          adminStatus.textContent = "Berhasil! Kode galeri siap dibagikan.";
+        } catch (error) {
+          try {
+            await removeUploadedFiles(uploadedPaths);
+          } catch (cleanupError) {
+            adminStatus.textContent = `${readableError(error)} ${readableError(cleanupError)}`;
+            return;
+          }
+          adminStatus.textContent = `Upload belum berhasil: ${readableError(error)}`;
+        } finally {
+          uploadButton.disabled = false;
+          uploadButton.textContent = "Upload & buat kode";
+        }
+      });
+    </script>
+  </body>
+</html>
