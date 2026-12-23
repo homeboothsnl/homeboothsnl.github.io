@@ -48,6 +48,18 @@
             <p class="form-hint">Format gambar seperti JPG, PNG, atau WebP.</p>
             <button class="button button-primary" type="submit">Upload &amp; buat kode</button>
           </form>
+
+          <section class="admin-library" aria-labelledby="uploaded-title">
+            <div class="library-heading">
+              <div>
+                <span class="eyebrow">Arsip admin</span>
+                <h2 id="uploaded-title">Upload sebelumnya</h2>
+              </div>
+              <button class="button button-soft" id="refresh-sessions" type="button">Muat ulang</button>
+            </div>
+            <p class="notice" id="sessions-status" role="status" aria-live="polite"></p>
+            <div class="uploaded-sessions" id="uploaded-sessions"></div>
+          </section>
         </div>
 
         <div class="result-card" id="code-result" hidden>

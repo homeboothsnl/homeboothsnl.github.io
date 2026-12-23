@@ -9,6 +9,9 @@ const adminStatus = document.querySelector("#admin-status");
 const codeResult = document.querySelector("#code-result");
 const createdCode = document.querySelector("#created-code");
 const logoutButton = document.querySelector("#logout-button");
+const uploadedSessions = document.querySelector("#uploaded-sessions");
+const sessionsStatus = document.querySelector("#sessions-status");
+const refreshSessionsButton = document.querySelector("#refresh-sessions");
 const uploadButton = uploadForm.querySelector("button");
 let supabase = null;
 
@@ -16,6 +19,7 @@ function showSession(session) {
   loginForm.hidden = Boolean(session);
   uploadPanel.hidden = !session;
   if (!session) codeResult.hidden = true;
+  else loadUploadedSessions();
 }
 
 function readableError(error) {
@@ -148,6 +152,78 @@ logoutButton.addEventListener("click", async () => {
   if (error) adminStatus.textContent = `Gagal keluar: ${readableError(error)}`;
 });
 
+function formatCreatedAt(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Tanggal tidak tersedia";
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
+function renderUploadedSessions(sessions) {
+  uploadedSessions.replaceChildren();
+
+  sessions.forEach((session) => {
+    const card = document.createElement("article");
+    card.className = "uploaded-session";
+
+    const header = document.createElement("div");
+    header.className = "uploaded-session-header";
+    const code = document.createElement("strong");
+    code.className = "uploaded-code";
+    code.textContent = session.kode;
+    header.append(code);
+
+    const metadata = document.createElement("p");
+    metadata.className = "uploaded-meta";
+    const files = Array.isArray(session.files) ? session.files : [];
+    metadata.textContent = `${files.length} foto · ${formatCreatedAt(session.dibuat)}`;
+    card.append(header, metadata);
+
+    const photos = document.createElement("div");
+    photos.className = "session-photos";
+    files.forEach((path, index) => {
+      if (typeof path !== "string" || !path) return;
+      const image = document.createElement("img");
+      image.className = "session-photo";
+      image.src = supabase.storage.from("foto").getPublicUrl(path).data.publicUrl;
+      image.alt = `Foto ${index + 1} untuk kode ${session.kode}`;
+      image.loading = "lazy";
+      image.decoding = "async";
+      photos.append(image);
+    });
+    if (photos.childElementCount > 0) card.append(photos);
+    uploadedSessions.append(card);
+  });
+}
+
+async function loadUploadedSessions() {
+  if (!supabase) return;
+  refreshSessionsButton.disabled = true;
+  sessionsStatus.textContent = "Memuat daftar upload…";
+
+  try {
+    const { data, error } = await supabase
+      .from("sesi")
+      .select("kode, files, dibuat")
+      .order("dibuat", { ascending: false });
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error("Respons daftar upload belum bisa dibaca.");
+
+    renderUploadedSessions(data);
+    sessionsStatus.textContent = data.length
+      ? `${data.length} galeri tersimpan.`
+      : "Belum ada galeri yang diupload.";
+  } catch (error) {
+    sessionsStatus.textContent = `Daftar upload gagal dimuat: ${readableError(error)}`;
+  } finally {
+    refreshSessionsButton.disabled = false;
+  }
+}
+
+refreshSessionsButton.addEventListener("click", loadUploadedSessions);
+
 function makeCode() {
   return String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 }
@@ -211,6 +287,7 @@ uploadForm.addEventListener("submit", async (event) => {
     createdCode.textContent = savedCode;
     codeResult.hidden = false;
     uploadForm.reset();
+    await loadUploadedSessions();
     adminStatus.textContent = "Berhasil! Kode galeri siap dibagikan.";
   } catch (error) {
     try {

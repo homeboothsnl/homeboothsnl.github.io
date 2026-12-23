@@ -418,6 +418,83 @@ p {
   font-size: 13px;
 }
 
+.admin-library {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.library-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.library-heading h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+
+.library-heading .button {
+  min-height: 40px;
+  padding-inline: 13px;
+  font-size: 12px;
+}
+
+.uploaded-sessions {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.uploaded-session {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fffafd;
+}
+
+.uploaded-session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.uploaded-code {
+  color: var(--pink-dark);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.uploaded-meta {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.session-photos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-top: 12px;
+  padding-bottom: 2px;
+}
+
+.session-photo {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  border-radius: 10px;
+  background: var(--pink-soft);
+  object-fit: cover;
+}
+
 .admin-card > .notice {
   margin-bottom: 0;
 }
