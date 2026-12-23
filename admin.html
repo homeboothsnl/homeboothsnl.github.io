@@ -29,8 +29,8 @@
         <p class="notice" id="admin-status" role="status" aria-live="polite"></p>
 
         <form id="login-form" class="stack-form" novalidate>
-          <label for="email">Email admin</label>
-          <input id="email" name="email" type="email" autocomplete="username" placeholder="Email akun admin" required />
+          <label for="username">Username admin</label>
+          <input id="username" name="username" type="text" autocomplete="username" placeholder="Username admin" required />
           <label for="password">Password</label>
           <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
           <button class="button button-primary" type="submit">Masuk</button>
@@ -123,10 +123,18 @@
         button.disabled = true;
         button.textContent = "Sedang masuk…";
         const formData = new FormData(loginForm);
+        const username = String(formData.get("username") || "").trim();
+
+        if (username.toLowerCase() !== config.adminUsername.toLowerCase()) {
+          adminStatus.textContent = "Username admin tidak cocok.";
+          button.disabled = false;
+          button.textContent = "Masuk";
+          return;
+        }
 
         try {
           const { error } = await supabase.auth.signInWithPassword({
-            email: formData.get("email"),
+            email: config.adminAuthEmail,
             password: formData.get("password"),
           });
           if (error) throw error;
