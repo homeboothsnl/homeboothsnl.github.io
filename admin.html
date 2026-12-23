@@ -122,6 +122,7 @@
         const button = loginForm.querySelector("button");
         button.disabled = true;
         button.textContent = "Sedang masuk…";
+        adminStatus.textContent = "Sedang memeriksa username dan password…";
         const formData = new FormData(loginForm);
         const username = String(formData.get("username") || "").trim();
 
@@ -133,12 +134,16 @@
         }
 
         try {
-          const { error } = await supabase.auth.signInWithPassword({
+          const { data, error } = await supabase.auth.signInWithPassword({
             email: config.adminAuthEmail,
             password: formData.get("password"),
           });
           if (error) throw error;
+          if (!data.session) throw new Error("Login berhasil, tetapi sesi belum terbentuk. Coba muat ulang halaman.");
           loginForm.reset();
+          showSession(data.session);
+          adminStatus.textContent = "Berhasil masuk. Pilih foto yang mau diupload di bawah.";
+          uploadPanel.scrollIntoView({ behavior: "smooth", block: "center" });
         } catch (error) {
           adminStatus.textContent = `Gagal masuk: ${readableError(error)}`;
         } finally {
