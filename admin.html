@@ -26,15 +26,16 @@
           <p>Masuk untuk upload foto dan bikin kode galeri.</p>
         </div>
 
-        <p class="notice" id="admin-status" role="status" aria-live="polite"></p>
+        <p class="notice" id="admin-status" role="status" aria-live="polite">Memuat layanan login…</p>
 
-        <form id="login-form" class="stack-form" novalidate>
+        <div id="login-form" class="stack-form">
           <label for="username">Username admin</label>
           <input id="username" name="username" type="text" autocomplete="username" placeholder="Username admin" required />
           <label for="password">Password</label>
           <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
-          <button class="button button-primary" type="submit">Masuk</button>
-        </form>
+          <button class="button button-primary" id="login-button" type="button" disabled>Masuk</button>
+        </div>
+        <noscript><p class="notice">Aktifkan JavaScript di browser untuk login admin.</p></noscript>
 
         <div id="upload-panel" hidden>
           <div class="signed-in-row">
@@ -65,10 +66,19 @@
 
     <script>
       const config = window.HOMEBOOTH_CONFIG;
-      const supabase = window.supabase?.createClient && config
-        ? window.supabase.createClient(config.supabaseUrl, config.publishableKey)
-        : null;
+      let supabase = null;
+      let clientError = null;
+      try {
+        if (window.supabase?.createClient && config) {
+          supabase = window.supabase.createClient(config.supabaseUrl, config.publishableKey);
+        }
+      } catch (error) {
+        clientError = error;
+      }
       const loginForm = document.querySelector("#login-form");
+      const usernameInput = document.querySelector("#username");
+      const passwordInput = document.querySelector("#password");
+      const loginButton = document.querySelector("#login-button");
       const uploadPanel = document.querySelector("#upload-panel");
       const uploadForm = document.querySelector("#upload-form");
       const adminStatus = document.querySelector("#admin-status");
@@ -78,10 +88,14 @@
       const uploadButton = uploadForm.querySelector("button");
 
       if (!supabase) {
-        adminStatus.textContent = config
+        adminStatus.textContent = clientError
+          ? `Supabase gagal dimulai: ${clientError.message}`
+          : config
           ? "Supabase belum bisa dimuat. Periksa koneksi internet lalu muat ulang halaman."
           : "Konfigurasi Supabase belum termuat. Muat ulang halaman atau hubungi admin situs.";
-        loginForm.querySelector("button").disabled = true;
+      } else {
+        adminStatus.textContent = "";
+        loginButton.disabled = false;
       }
 
       function showSession(session) {
@@ -94,63 +108,74 @@
         return error?.message || "Ada kendala. Coba lagi sebentar ya.";
       }
 
-      if (supabase) {
-        supabase.auth.getSession().then(({ data, error }) => {
-          if (error) {
-            adminStatus.textContent = readableError(error);
-            return;
-          }
-          showSession(data.session);
-        }).catch((error) => {
-          adminStatus.textContent = `Gagal memeriksa sesi: ${readableError(error)}`;
-        });
-
-        supabase.auth.onAuthStateChange((_event, session) => showSession(session));
-      }
-
-      loginForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
+      async function login() {
         adminStatus.textContent = "";
-        if (!loginForm.reportValidity()) {
-          adminStatus.textContent = "Cek format email dan pastikan password sudah diisi.";
+        if (!usernameInput.value.trim() || !passwordInput.value) {
+          adminStatus.textContent = "Isi username dan password dulu, ya.";
           return;
         }
         if (!supabase) {
           adminStatus.textContent = "Layanan login belum siap. Muat ulang halaman dan coba lagi.";
           return;
         }
-        const button = loginForm.querySelector("button");
-        button.disabled = true;
-        button.textContent = "Sedang masuk…";
+        loginButton.disabled = true;
+        loginButton.textContent = "Sedang masuk…";
         adminStatus.textContent = "Sedang memeriksa username dan password…";
-        const formData = new FormData(loginForm);
-        const username = String(formData.get("username") || "").trim();
+        const username = usernameInput.value.trim();
 
         if (username.toLowerCase() !== config.adminUsername.toLowerCase()) {
           adminStatus.textContent = "Username admin tidak cocok.";
-          button.disabled = false;
-          button.textContent = "Masuk";
+          loginButton.disabled = false;
+          loginButton.textContent = "Masuk";
           return;
         }
 
         try {
           const { data, error } = await supabase.auth.signInWithPassword({
             email: config.adminAuthEmail,
-            password: formData.get("password"),
+            password: passwordInput.value,
           });
           if (error) throw error;
           if (!data.session) throw new Error("Login berhasil, tetapi sesi belum terbentuk. Coba muat ulang halaman.");
-          loginForm.reset();
+          usernameInput.value = "";
+          passwordInput.value = "";
           showSession(data.session);
           adminStatus.textContent = "Berhasil masuk. Pilih foto yang mau diupload di bawah.";
           uploadPanel.scrollIntoView({ behavior: "smooth", block: "center" });
         } catch (error) {
           adminStatus.textContent = `Gagal masuk: ${readableError(error)}`;
         } finally {
-          button.disabled = false;
-          button.textContent = "Masuk";
+          loginButton.disabled = false;
+          loginButton.textContent = "Masuk";
         }
+      }
+
+      loginButton.addEventListener("click", login);
+      [usernameInput, passwordInput].forEach((input) => {
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            loginButton.click();
+          }
+        });
       });
+
+      if (supabase) {
+        try {
+          supabase.auth.onAuthStateChange((_event, session) => showSession(session));
+          supabase.auth.getSession().then(({ data, error }) => {
+            if (error) {
+              adminStatus.textContent = `Gagal memeriksa sesi: ${readableError(error)}`;
+              return;
+            }
+            showSession(data.session);
+          }).catch((error) => {
+            adminStatus.textContent = `Gagal memeriksa sesi: ${readableError(error)}`;
+          });
+        } catch (error) {
+          adminStatus.textContent = `Gagal memulai sesi: ${readableError(error)}`;
+        }
+      }
 
       logoutButton.addEventListener("click", async () => {
         adminStatus.textContent = "";
