@@ -84,6 +84,12 @@ a {
   background: #fff;
   box-shadow: 0 5px 16px rgba(153, 66, 99, 0.1);
   font-size: 20px;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.wordmark:hover .wordmark-icon {
+  transform: rotate(-8deg) scale(1.06);
+  box-shadow: 0 7px 20px rgba(200, 46, 101, 0.16);
 }
 
 .header-link {
@@ -101,6 +107,7 @@ a {
   border-radius: 25px;
   background: var(--white);
   box-shadow: var(--shadow);
+  animation: card-enter 420ms ease both;
 }
 
 .intro-card {
@@ -165,6 +172,7 @@ p {
   font-weight: 750;
   letter-spacing: 0.34em;
   padding-left: 0.34em;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
 .code-form input::placeholder {
@@ -189,11 +197,23 @@ p {
   cursor: pointer;
   font-size: 14px;
   font-weight: 750;
-  transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
 }
 
 .button:hover:not(:disabled) {
   transform: translateY(-1px);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  filter: brightness(0.97);
+}
+
+.button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(200, 46, 101, 0.35);
+  outline-offset: 3px;
 }
 
 .button:disabled {
@@ -276,6 +296,13 @@ p {
   padding: 8px;
   background: #fff;
   box-shadow: 0 9px 26px rgba(153, 66, 99, 0.08);
+  animation: card-enter 300ms ease both;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.photo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(153, 66, 99, 0.14);
 }
 
 .photo-card img {
@@ -285,6 +312,12 @@ p {
   border-radius: 12px;
   background: var(--pink-bg);
   object-fit: cover;
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.photo-card:hover img {
+  transform: scale(1.025);
+  filter: saturate(1.04);
 }
 
 .button-download {
@@ -455,6 +488,13 @@ p {
   border: 1px solid var(--line);
   border-radius: 15px;
   background: #fffafd;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.uploaded-session:hover {
+  transform: translateY(-2px);
+  border-color: #efb4c8;
+  box-shadow: 0 8px 20px rgba(153, 66, 99, 0.08);
 }
 
 .uploaded-session-header {
@@ -505,6 +545,15 @@ p {
 #uploaded-sessions img.session-photo {
   width: 68px;
   height: 68px;
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .admin-card > .notice {
@@ -560,5 +609,16 @@ p {
   .site-footer {
     flex-direction: column;
     padding-top: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
