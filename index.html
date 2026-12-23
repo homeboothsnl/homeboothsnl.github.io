@@ -25,11 +25,10 @@
         <h1>Fotomu sudah<br /><span>siap dilihat!</span></h1>
         <p>Masukkan kode 4 digit dari kru Homebooth SNL untuk membuka galeri fotomu.</p>
 
-        <form class="code-form" id="code-form">
+        <form class="code-form" id="code-form" onsubmit="return false;">
           <label class="sr-only" for="photo-code">Kode foto 4 digit</label>
           <input
             id="photo-code"
-            name="code"
             type="text"
             inputmode="numeric"
             autocomplete="one-time-code"
