@@ -7,8 +7,8 @@
     <meta name="description" content="Lihat dan download foto dari Homebooth SNL dengan kode fotomu." />
     <title>Homebooth SNL — Galeri Foto</title>
     <link rel="stylesheet" href="style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="config.js"></script>
+    <script src="gallery.js" defer></script>
   </head>
   <body>
     <main class="page-shell">
@@ -61,93 +61,5 @@
       </footer>
     </main>
 
-    <script>
-      const supabase = window.supabase?.createClient
-        ? window.supabase.createClient(HOMEBOOTH_CONFIG.supabaseUrl, HOMEBOOTH_CONFIG.publishableKey)
-        : null;
-      const codeForm = document.querySelector("#code-form");
-      const codeInput = document.querySelector("#photo-code");
-      const lookupStatus = document.querySelector("#lookup-status");
-      const gallerySection = document.querySelector("#gallery-section");
-      const photoGrid = document.querySelector("#photo-grid");
-      const photoCount = document.querySelector("#photo-count");
-      const submitButton = codeForm.querySelector("button");
-
-      if (!supabase) {
-        lookupStatus.textContent = "Layanan foto belum bisa dimuat. Periksa koneksi internet lalu muat ulang halaman.";
-        submitButton.disabled = true;
-      }
-
-      codeInput.addEventListener("input", () => {
-        codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 4);
-      });
-
-      codeForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        if (!codeForm.reportValidity()) return;
-
-        lookupStatus.textContent = "";
-        gallerySection.hidden = true;
-        photoGrid.replaceChildren();
-        submitButton.disabled = true;
-        submitButton.textContent = "Sebentar ya…";
-
-        try {
-          const { data: paths, error } = await supabase.rpc("cek_kode", {
-            p_kode: codeInput.value,
-          });
-
-          if (error) {
-            if (error.message.includes("LIMIT")) {
-              throw new Error("Terlalu banyak percobaan. Coba lagi beberapa saat ya.");
-            }
-            throw error;
-          }
-          if (!Array.isArray(paths)) {
-            throw new Error("Respons galeri belum bisa dibaca. Coba lagi sebentar ya.");
-          }
-          if (paths.length === 0) {
-            lookupStatus.textContent = "Kodenya belum cocok nih. Cek lagi 4 angkanya, ya.";
-            return;
-          }
-
-          paths.forEach((path, index) => {
-            if (typeof path !== "string" || !path) return;
-            const imageUrl = supabase.storage.from("foto").getPublicUrl(path).data.publicUrl;
-            const card = document.createElement("article");
-            card.className = "photo-card";
-            const image = document.createElement("img");
-            image.src = imageUrl;
-            image.alt = `Foto Homebooth ${index + 1}`;
-            image.loading = "lazy";
-            image.decoding = "async";
-
-            const download = document.createElement("a");
-            const filename = path.split("/").pop() || `homebooth-${index + 1}.jpg`;
-            download.className = "button button-download";
-            download.href = supabase.storage.from("foto").getPublicUrl(path, { download: filename }).data.publicUrl;
-            download.download = filename;
-            download.textContent = "Download foto ↓";
-            download.setAttribute("aria-label", `Download foto ${index + 1}`);
-
-            card.append(image, download);
-            photoGrid.append(card);
-          });
-
-          if (photoGrid.childElementCount === 0) {
-            lookupStatus.textContent = "Belum ada foto di galeri ini. Coba hubungi kru Homebooth, ya.";
-            return;
-          }
-          photoCount.textContent = `${photoGrid.childElementCount} foto`;
-          gallerySection.hidden = false;
-          gallerySection.scrollIntoView({ behavior: "smooth", block: "start" });
-        } catch (error) {
-          lookupStatus.textContent = error.message || "Yah, galeri belum bisa dibuka. Coba lagi ya.";
-        } finally {
-          submitButton.disabled = false;
-          submitButton.innerHTML = 'Lihat foto <span aria-hidden="true">→</span>';
-        }
-      });
-    </script>
   </body>
 </html>
