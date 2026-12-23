@@ -16,9 +16,9 @@
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --glass-surface: rgba(255, 255, 255, 0.68);
-    --glass-soft: rgba(255, 248, 251, 0.7);
-    --glass-edge: rgba(255, 255, 255, 0.78);
+    --glass-surface: rgba(255, 255, 255, 0.52);
+    --glass-soft: rgba(255, 248, 251, 0.58);
+    --glass-edge: rgba(255, 255, 255, 0.88);
   }
 }
 
@@ -36,8 +36,10 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 10% 12%, rgba(255, 255, 255, 0.95), transparent 34rem),
-    radial-gradient(ellipse at 94% 50%, rgba(255, 214, 230, 0.65), transparent 29rem),
+    radial-gradient(ellipse at 12% 18%, rgba(255, 255, 255, 0.96), transparent 27rem),
+    radial-gradient(ellipse at 88% 30%, rgba(255, 128, 178, 0.42), transparent 25rem),
+    radial-gradient(ellipse at 48% 92%, rgba(191, 170, 255, 0.3), transparent 31rem),
+    radial-gradient(ellipse at 4% 76%, rgba(255, 206, 166, 0.28), transparent 24rem),
     var(--pink-bg);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -119,10 +121,12 @@ a {
 .card {
   border: 1px solid var(--glass-edge);
   border-radius: 25px;
-  background: linear-gradient(145deg, var(--glass-surface), var(--glass-soft));
-  -webkit-backdrop-filter: blur(20px) saturate(1.35);
-  backdrop-filter: blur(20px) saturate(1.35);
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  background:
+    linear-gradient(138deg, rgba(255, 255, 255, 0.76), transparent 48%),
+    linear-gradient(315deg, var(--glass-surface), var(--glass-soft));
+  -webkit-backdrop-filter: blur(28px) saturate(1.55);
+  backdrop-filter: blur(28px) saturate(1.55);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.32);
   animation: card-enter 420ms ease both;
 }
 
