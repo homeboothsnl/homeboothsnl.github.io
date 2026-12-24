@@ -179,7 +179,33 @@ function renderUploadedSessions(sessions) {
     metadata.className = "uploaded-meta";
     const files = Array.isArray(session.files) ? session.files : [];
     metadata.textContent = `${files.length} foto · ${formatCreatedAt(session.dibuat)}`;
-    card.append(header, metadata);
+    const addPhotoButton = document.createElement("button");
+    addPhotoButton.className = "button button-soft session-add-button";
+    addPhotoButton.type = "button";
+    addPhotoButton.textContent = "Tambah foto";
+
+    const fileInput = document.createElement("input");
+    fileInput.className = "session-file-input";
+    fileInput.type = "file";
+    fileInput.accept = "image/*";
+    fileInput.multiple = true;
+    fileInput.tabIndex = -1;
+    fileInput.setAttribute("aria-label", `Pilih foto tambahan untuk kode ${session.kode}`);
+
+    const sessionStatus = document.createElement("p");
+    sessionStatus.className = "uploaded-meta session-status";
+    sessionStatus.setAttribute("role", "status");
+    sessionStatus.setAttribute("aria-live", "polite");
+
+    addPhotoButton.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async () => {
+      const selectedFiles = Array.from(fileInput.files || []);
+      if (selectedFiles.length === 0) return;
+      await appendPhotosToSession(session.kode, selectedFiles, addPhotoButton, sessionStatus);
+      fileInput.value = "";
+    });
+
+    card.append(header, metadata, addPhotoButton, fileInput, sessionStatus);
 
     const photos = document.createElement("div");
     photos.className = "session-photos";
@@ -196,6 +222,64 @@ function renderUploadedSessions(sessions) {
     if (photos.childElementCount > 0) card.append(photos);
     uploadedSessions.append(card);
   });
+}
+
+async function appendPhotosToSession(code, files, button, status) {
+  if (files.some((file) => !file.type.startsWith("image/"))) {
+    status.textContent = "Semua file harus berupa gambar.";
+    return;
+  }
+
+  const uploadedPaths = [];
+  button.disabled = true;
+  button.textContent = "Sedang upload…";
+  status.textContent = "";
+
+  try {
+    for (const file of files) {
+      const path = `${crypto.randomUUID()}.${fileExtension(file)}`;
+      const { error } = await supabase.storage.from("foto").upload(path, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+      if (error) throw error;
+      uploadedPaths.push(path);
+    }
+
+    const { data: currentSession, error: readError } = await supabase
+      .from("sesi")
+      .select("files")
+      .eq("kode", code)
+      .maybeSingle();
+    if (readError) throw readError;
+    if (!currentSession) throw new Error("Kode galeri tidak ditemukan. Muat ulang daftar lalu coba lagi.");
+
+    const existingPaths = Array.isArray(currentSession.files) ? currentSession.files : [];
+    const { data: updatedSession, error: updateError } = await supabase
+      .from("sesi")
+      .update({ files: [...existingPaths, ...uploadedPaths] })
+      .eq("kode", code)
+      .select("kode")
+      .maybeSingle();
+    if (updateError) throw updateError;
+    if (!updatedSession) {
+      throw new Error("Data galeri tidak berubah. Pastikan izin update admin sudah diaktifkan.");
+    }
+
+    await loadUploadedSessions();
+    sessionsStatus.textContent = `${files.length} foto berhasil ditambahkan ke kode ${code}.`;
+  } catch (error) {
+    try {
+      await removeUploadedFiles(uploadedPaths);
+    } catch (cleanupError) {
+      status.textContent = `${readableError(error)} ${readableError(cleanupError)}`;
+      return;
+    }
+    status.textContent = `Foto gagal ditambahkan: ${readableError(error)}`;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Tambah foto";
+  }
 }
 
 async function loadUploadedSessions() {
