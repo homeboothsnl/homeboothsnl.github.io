@@ -2,79 +2,53 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#fff0f5" />
-    <title>Admin — Homebooth SNL</title>
-    <link rel="stylesheet" href="style.css?v=6" />
-    <script src="config.js" defer></script>
-    <script src="admin.js" defer></script>
+    <title>Kelola Template — HOMEBOOTH SNL</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=7" />
+    <script type="module" src="js/admin.js"></script>
   </head>
-  <body>
-    <main class="page-shell admin-shell">
-      <header class="site-header">
-        <a class="wordmark" href="index.html" aria-label="Homebooth SNL beranda">
+  <body class="booth-body">
+    <main class="booth-shell admin-shell">
+      <header class="site-header booth-header">
+        <a class="wordmark" href="index.html" aria-label="HOMEBOOTH SNL">
           <span class="wordmark-icon" aria-hidden="true">♡</span>
-          <span>Homebooth <strong>SNL</strong></span>
+          <span>HOMEBOOTH <strong>SNL</strong></span>
         </a>
-        <a class="header-link" href="index.html">Lihat galeri</a>
+        <a class="header-link" href="index.html">← Photobooth</a>
       </header>
 
-      <section class="admin-card card">
+      <section class="admin-card card template-admin-card">
         <div class="admin-heading">
-          <span class="eyebrow">Area khusus kru</span>
-          <h1>Admin <span>Homebooth</span></h1>
-          <p>Masuk untuk upload foto dan bikin kode galeri.</p>
+          <span class="eyebrow">Studio settings</span>
+          <h1>Kelola <span>template</span></h1>
+          <p>Atur pilihan frame dan layout untuk sesi photobooth berikutnya.</p>
         </div>
+        <p class="local-storage-note">Pengaturan template tersimpan di browser/perangkat ini saja (LocalStorage). Untuk memakainya di iPad, kelola template langsung dari iPad tersebut.</p>
 
-        <p class="notice" id="admin-status" role="status" aria-live="polite">Memuat layanan login…</p>
-
-        <div id="login-form" class="stack-form">
-          <label for="username">Username admin</label>
-          <input id="username" name="username" type="text" autocomplete="username" placeholder="Username admin" required />
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
-          <button class="button button-primary" id="login-button" type="button" disabled>Masuk</button>
-        </div>
-        <noscript><p class="notice">Aktifkan JavaScript di browser untuk login admin.</p></noscript>
-
-        <div id="upload-panel" hidden>
-          <div class="signed-in-row">
-            <span>Sudah masuk sebagai admin</span>
-            <button class="button button-soft" id="logout-button" type="button">Keluar</button>
+        <form class="template-form glass-panel" id="template-form">
+          <h2>Tambah template baru</h2>
+          <label class="wide-control" for="template-name">Nama template<input id="template-name" required maxlength="28" placeholder="Contoh: Soft lavender" /></label>
+          <div class="template-colors">
+            <label class="compact-control" for="template-background">Warna background<input id="template-background" type="color" value="#f4edff" /></label>
+            <label class="compact-control" for="template-accent">Warna aksen / border<input id="template-accent" type="color" value="#c7a8ef" /></label>
           </div>
-          <form id="upload-form" class="stack-form">
-            <label for="photo-files">Pilih foto (boleh lebih dari satu)</label>
-            <input id="photo-files" name="photos" type="file" accept="image/*" multiple required />
-            <p class="form-hint">Format gambar seperti JPG, PNG, atau WebP.</p>
-            <button class="button button-primary" type="submit">Upload &amp; buat kode</button>
-          </form>
+          <label class="wide-control" for="template-brand">Teks watermark<input id="template-brand" maxlength="30" value="HOMEBOOTH SNL" /></label>
+          <button class="button button-primary" type="submit">Simpan template</button>
+        </form>
 
-          <section class="admin-library" aria-labelledby="uploaded-title">
-            <div class="library-heading">
-              <div>
-                <span class="eyebrow">Arsip admin</span>
-                <h2 id="uploaded-title">Upload sebelumnya</h2>
-              </div>
-              <button class="button button-soft" id="refresh-sessions" type="button">Muat ulang</button>
-            </div>
-            <p class="notice" id="sessions-status" role="status" aria-live="polite"></p>
-            <div class="uploaded-sessions" id="uploaded-sessions"></div>
-          </section>
-        </div>
+        <section class="admin-library" aria-labelledby="templates-title">
+          <div class="library-heading"><div><span class="eyebrow">Pilihan sesi</span><h2 id="templates-title">Template aktif</h2></div></div>
+          <div class="template-admin-list" id="template-list"></div>
+        </section>
 
-        <div class="result-card" id="code-result" hidden>
-          <span class="eyebrow">Kode galeri baru</span>
-          <strong id="created-code"></strong>
-          <p>Bagikan kode ini ke customer. Simpan baik-baik, ya!</p>
-          <a class="button button-soft" href="index.html">Buka halaman customer</a>
-        </div>
+        <section class="admin-library" aria-labelledby="layouts-title">
+          <div class="library-heading"><div><span class="eyebrow">Susunan cetak</span><h2 id="layouts-title">Layout aktif</h2></div></div>
+          <div class="layout-admin-list" id="layout-list"></div>
+        </section>
       </section>
-
-      <footer class="site-footer">
-        <span>Homebooth SNL · Panel admin</span>
-        <span>Jangan bagikan akses admin.</span>
-      </footer>
+      <footer class="site-footer booth-footer"><span>HOMEBOOTH SNL · Template manager</span><span>Perubahan hanya berlaku di perangkat ini.</span></footer>
     </main>
-
   </body>
 </html>

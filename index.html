@@ -2,64 +2,193 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#fff0f5" />
-    <meta name="description" content="Lihat dan download foto dari Homebooth SNL dengan kode fotomu." />
-    <title>Homebooth SNL — Galeri Foto</title>
-    <link rel="stylesheet" href="style.css?v=6" />
+    <meta name="description" content="Photobooth HOMEBOOTH SNL — ambil, edit, dan cetak foto 4R langsung dari iPad." />
+    <title>HOMEBOOTH SNL — Photobooth</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=7" />
     <script src="config.js"></script>
-    <script src="gallery.js" defer></script>
+    <script type="module" src="js/photobooth.js"></script>
   </head>
-  <body>
-    <main class="page-shell">
-      <header class="site-header">
-        <a class="wordmark" href="index.html" aria-label="Homebooth SNL beranda">
+  <body class="booth-body">
+    <main class="booth-shell">
+      <header class="site-header booth-header">
+        <a class="wordmark" href="index.html" aria-label="HOMEBOOTH SNL">
           <span class="wordmark-icon" aria-hidden="true">♡</span>
-          <span>Homebooth <strong>SNL</strong></span>
+          <span>HOMEBOOTH <strong>SNL</strong></span>
         </a>
-        <a class="header-link" href="admin.html">Admin</a>
+        <a class="header-link" href="admin.html">Kelola template</a>
       </header>
 
-      <section class="intro-card card">
-        <span class="eyebrow">Momen seru, kenangan manis</span>
-        <h1>Fotomu sudah<br /><span>siap dilihat!</span></h1>
-        <p>Masukkan kode 4 digit dari kru Homebooth SNL untuk membuka galeri fotomu.</p>
-
-        <form class="code-form" id="code-form" onsubmit="return false;">
-          <label class="sr-only" for="photo-code">Kode foto 4 digit</label>
-          <input
-            id="photo-code"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            pattern="[0-9]{4}"
-            maxlength="4"
-            placeholder="0000"
-            aria-describedby="code-hint"
-            required
-          />
-          <button class="button button-primary" type="submit">Lihat foto <span aria-hidden="true">→</span></button>
-        </form>
-        <p class="form-hint" id="code-hint">Kode kamu terdiri dari 4 angka.</p>
-        <p class="notice" id="lookup-status" role="status" aria-live="polite"></p>
-      </section>
-
-      <section class="gallery-section" id="gallery-section" aria-labelledby="gallery-title" hidden>
-        <div class="section-title">
-          <div>
-            <span class="eyebrow">Khusus buat kamu</span>
-            <h2 id="gallery-title">Galeri fotomu ✨</h2>
-          </div>
-          <span class="photo-count" id="photo-count"></span>
+      <section class="booth-step welcome-step" id="welcome-step">
+        <div class="welcome-glow" aria-hidden="true"></div>
+        <div class="welcome-card glass-panel">
+          <span class="eyebrow">Cute moments, forever</span>
+          <div class="welcome-logo" aria-hidden="true">♡</div>
+          <p class="brand-kicker">HOMEBOOTH SNL</p>
+          <h1>Little moments,<br /><span>lovely memories.</span></h1>
+          <p class="welcome-copy">Pilih frame favoritmu, pose bareng, lalu bawa pulang kenangan manis dalam cetakan 4R.</p>
+          <ol class="welcome-instructions">
+            <li><span>01</span> Pilih layout &amp; template</li>
+            <li><span>02</span> Ikuti countdown untuk setiap pose</li>
+            <li><span>03</span> Edit, download, atau cetak hasilnya</li>
+          </ol>
+          <button class="button button-primary button-large" id="start-button" type="button">START PHOTOBOOTH <span aria-hidden="true">→</span></button>
+          <p class="welcome-footnote">Pastikan iPad memberi izin akses kamera.</p>
         </div>
-        <div class="photo-grid" id="photo-grid"></div>
       </section>
 
-      <footer class="site-footer">
-        <span>Dibuat dengan <span class="heart">♥</span> oleh Homebooth SNL</span>
-        <span>Semoga harimu penuh senyum!</span>
+      <section class="booth-step setup-step" id="setup-step" hidden>
+        <div class="step-heading">
+          <span class="eyebrow">01 · Bikin sesuai gayamu</span>
+          <h1>Pilih <span>layout</span> &amp; frame</h1>
+          <p>Setiap pilihan layout menentukan jumlah foto yang akan diambil.</p>
+        </div>
+        <div class="setup-grid">
+          <section class="setup-panel glass-panel" aria-labelledby="layout-heading">
+            <div class="panel-heading">
+              <div><span class="eyebrow">Susunan foto</span><h2 id="layout-heading">Pilih layout</h2></div>
+              <label class="compact-control" for="orientation">Kertas
+                <select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+              </label>
+            </div>
+            <div class="layout-options" id="layout-options"></div>
+            <div class="custom-layout-row" id="custom-layout-row" hidden>
+              <label for="custom-count">Jumlah frame</label>
+              <select id="custom-count"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+              <label for="custom-arrangement">Susunan</label>
+              <select id="custom-arrangement"><option value="grid">Grid</option><option value="strip-v">Strip vertikal</option><option value="strip-h">Strip horizontal</option><option value="collage">Kolase</option></select>
+              <label for="custom-columns">Kolom</label>
+              <select id="custom-columns"><option>2</option><option>3</option><option>4</option></select>
+            </div>
+          </section>
+
+          <section class="setup-panel glass-panel" aria-labelledby="template-heading">
+            <div class="panel-heading"><div><span class="eyebrow">Mood fotomu</span><h2 id="template-heading">Pilih template</h2></div></div>
+            <div class="template-options" id="template-options"></div>
+            <label class="wide-control" for="custom-text">Teks kecil di frame
+              <input id="custom-text" type="text" maxlength="36" placeholder="contoh: birthday with besties" />
+            </label>
+            <div class="customization-row">
+              <label class="compact-control" for="custom-background">Warna frame
+                <input id="custom-background" type="color" value="#fff5f9" />
+              </label>
+              <label class="compact-control" for="decoration">Dekorasi
+                <select id="decoration"><option value="none">Tanpa dekorasi</option><option value="hearts">♡ Hearts</option><option value="sparkles">✦ Sparkles</option></select>
+              </label>
+            </div>
+          </section>
+        </div>
+        <div class="step-actions">
+          <button class="button button-soft" id="setup-back" type="button">← Kembali</button>
+          <button class="button button-primary button-large" id="continue-camera" type="button">Lanjut ke kamera →</button>
+        </div>
+      </section>
+
+      <section class="booth-step camera-step" id="camera-step" hidden>
+        <div class="step-heading compact-heading">
+          <span class="eyebrow">02 · Say cheese!</span>
+          <h1>Saatnya <span>bergaya</span></h1>
+          <p id="camera-progress">Bersiap untuk foto pertama.</p>
+        </div>
+        <p class="notice booth-notice" id="camera-status" role="status" aria-live="polite"></p>
+        <div class="camera-stage glass-panel">
+          <video id="camera-video" autoplay playsinline muted></video>
+          <div class="camera-placeholder" id="camera-placeholder"><span>♡</span><strong>Kameramu akan muncul di sini</strong><small>Tekan mulai untuk mengizinkan kamera iPad.</small></div>
+          <div class="camera-countdown" id="camera-countdown" aria-live="assertive"></div>
+          <div class="camera-flash" id="camera-flash"></div>
+        </div>
+        <div class="camera-controls">
+          <label class="compact-control" for="countdown-seconds">Countdown
+            <select id="countdown-seconds"><option value="3">3 detik</option><option value="5">5 detik</option><option value="10">10 detik</option></select>
+          </label>
+          <button class="button button-soft" id="switch-camera" type="button">↻ Ganti kamera</button>
+          <label class="switch-control"><input id="mirror-camera" type="checkbox" checked /><span class="switch-track"></span> Mirror selfie</label>
+        </div>
+        <div class="step-actions">
+          <button class="button button-soft" id="camera-back" type="button">← Ubah pilihan</button>
+          <button class="button button-primary button-large" id="capture-button" type="button">Mulai foto ✨</button>
+        </div>
+      </section>
+
+      <section class="booth-step review-step" id="review-step" hidden>
+        <div class="step-heading">
+          <span class="eyebrow">03 · Pilih yang paling kamu suka</span>
+          <h1>Review &amp; <span>edit foto</span></h1>
+          <p>Pilih frame untuk crop, putar, filter, atau ambil ulang.</p>
+        </div>
+        <div class="review-layout">
+          <div class="review-photos glass-panel" id="review-photos"></div>
+          <aside class="editor-panel glass-panel">
+            <span class="eyebrow" id="selected-frame-label">Edit frame 1</span>
+            <label class="wide-control" for="photo-filter">Filter
+              <select id="photo-filter">
+                <option value="original">Original</option><option value="vintage">Vintage</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="soft">Soft</option><option value="korean">Korean aesthetic</option><option value="bw">Black &amp; white</option><option value="retro">Retro film</option>
+              </select>
+            </label>
+            <label class="range-control" for="photo-zoom">Crop / zoom <output id="zoom-value">1.0×</output><input id="photo-zoom" type="range" min="1" max="2.5" step="0.05" value="1" /></label>
+            <label class="range-control" for="photo-position-x">Posisi horizontal <output id="position-x-value">0%</output><input id="photo-position-x" type="range" min="-30" max="30" value="0" /></label>
+            <label class="range-control" for="photo-position-y">Posisi vertikal <output id="position-y-value">0%</output><input id="photo-position-y" type="range" min="-30" max="30" value="0" /></label>
+            <label class="range-control" for="photo-brightness">Brightness <output id="brightness-value">100%</output><input id="photo-brightness" type="range" min="70" max="135" value="100" /></label>
+            <label class="range-control" for="photo-contrast">Contrast <output id="contrast-value">100%</output><input id="photo-contrast" type="range" min="70" max="140" value="100" /></label>
+            <label class="range-control" for="photo-saturation">Saturation <output id="saturation-value">100%</output><input id="photo-saturation" type="range" min="0" max="150" value="100" /></label>
+            <div class="editor-actions">
+              <button class="button button-soft" id="rotate-photo" type="button">⟳ Putar</button>
+              <button class="button button-soft" id="retake-photo" type="button">↻ Retake</button>
+            </div>
+          </aside>
+        </div>
+        <div class="step-actions">
+          <button class="button button-soft" id="review-back" type="button">← Ambil ulang semua</button>
+          <button class="button button-primary button-large" id="make-final" type="button">Lihat hasil akhir →</button>
+        </div>
+      </section>
+
+      <section class="booth-step final-step" id="final-step" hidden>
+        <div class="step-heading">
+          <span class="eyebrow">04 · Your lovely memories</span>
+          <h1>Hasil <span>photobooth</span></h1>
+          <p>Siap dibawa pulang? Download atau cetak langsung di printer Epson.</p>
+        </div>
+        <div class="final-layout">
+          <div class="print-preview-wrap">
+            <div class="print-paper" id="print-paper"><canvas id="result-canvas" width="1181" height="1772"></canvas></div>
+            <div class="print-settings glass-panel">
+              <label class="range-control" for="print-margin">Margin cetak <output id="margin-value">4 mm</output><input id="print-margin" type="range" min="0" max="12" value="4" /></label>
+              <label class="switch-control"><input id="borderless-print" type="checkbox" /><span class="switch-track"></span> Desain sampai tepi</label>
+              <p class="form-hint">Mengisi desain sampai tepi kertas. Pilih opsi borderless di dialog Epson jika printer/driver mendukungnya.</p>
+            </div>
+          </div>
+          <div class="final-actions glass-panel">
+            <span class="eyebrow">Simpan atau cetak</span>
+            <button class="button button-primary button-large" id="print-button" type="button">PRINT 4R</button>
+            <button class="button button-soft" id="download-jpg" type="button">Download JPG · kualitas tinggi</button>
+            <button class="button button-soft" id="download-png" type="button">Download PNG</button>
+            <button class="button button-soft" id="qr-button" type="button">Buat QR untuk customer</button>
+            <div class="qr-panel" id="qr-panel" hidden>
+              <p class="form-hint">Upload hasil ke bucket publik Supabase untuk membuat link yang bisa dibuka customer. File dapat dilihat siapa pun yang memiliki link.</p>
+              <label class="wide-control" for="publish-password">Password admin Supabase
+                <input id="publish-password" type="password" autocomplete="current-password" placeholder="Password akun admin" />
+              </label>
+              <button class="button button-primary" id="publish-button" type="button">Upload &amp; buat QR</button>
+              <p class="notice" id="publish-status" role="status" aria-live="polite"></p>
+              <div class="qr-result" id="qr-result" hidden>
+                <canvas id="qr-canvas" width="240" height="240"></canvas>
+                <a id="published-link" target="_blank" rel="noopener noreferrer"></a>
+              </div>
+            </div>
+            <button class="button button-soft" id="new-session" type="button">Sesi baru ↻</button>
+            <p class="form-hint">Epson L3251 dipilih dari dialog cetak Safari. Website tidak bisa mendeteksi printer secara langsung.</p>
+          </div>
+        </div>
+        <div class="step-actions"><button class="button button-soft" id="final-back" type="button">← Kembali edit</button></div>
+      </section>
+
+      <footer class="site-footer booth-footer">
+        <span>Made with <span class="heart">♥</span> HOMEBOOTH SNL</span>
+        <span>Kamera berjalan aman melalui HTTPS.</span>
       </footer>
     </main>
-
   </body>
 </html>
